@@ -5,9 +5,9 @@ const DEFAULT_CONFIG = {
   admin_number: "+91 98765 43210",
   broadcast_msg: "",
   today_keys: 0,
-  total_students: 12500,
-  active_users: 8200,
-  today_access: 4300,
+  total_students: 1,
+  active_users: 1,
+  today_access: 1,
 };
 
 // In-memory fallback (resets on cold start; connect Upstash/Vercel KV for permanent storage)
