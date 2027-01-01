@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Ace — Access Key</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #182238 0%, #0b0f19 65%);
+        color: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: rgba(20, 24, 34, 0.92);
+        border: 1px solid #263044;
+        border-radius: 24px;
+        padding: 32px 24px;
+        text-align: center;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+        animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes popIn { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      .badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.16);
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        color: #60a5fa;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        margin-bottom: 16px;
+      }
+      h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+      .sub { font-size: 14px; color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
+      .key-box {
+        background: #0f131c;
+        border: 1.5px dashed #3b82f6;
+        border-radius: 16px;
+        padding: 18px 14px;
+        margin-bottom: 18px;
+        font-family: 'Courier New', monospace;
+        font-size: 17px;
+        font-weight: 800;
+        color: #34d399;
+        letter-spacing: 1px;
+        word-break: break-all;
+      }
+      .btn {
+        width: 100%;
+        padding: 14px 20px;
+        border-radius: 14px;
+        border: none;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.15s, opacity 0.15s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn:active { transform: scale(0.98); }
+      .btn-primary { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; margin-bottom: 12px; }
+      .btn-secondary { background: #1e2433; color: #cbd5e1; border: 1px solid #2c354a; font-size: 13px; }
+      .status { font-size: 13px; color: #34d399; margin-bottom: 14px; min-height: 18px; font-weight: 600; }
+      .footer { margin-top: 20px; font-size: 12px; color: #64748b; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="badge">STUDY ACE • 24H ACCESS</div>
+      <h1>Your Access Key</h1>
+      <p class="sub">Copy the key below and paste it inside the Study Ace app to unlock for 24 hours.</p>
+
+      <div class="key-box" id="keyBox">Generating key...</div>
+      <div class="status" id="statusText"></div>
+
+      <button class="btn btn-primary" id="copyBtn" disabled>Copy Access Key</button>
+      <a class="btn btn-secondary" href="https://t.me/c/3750472606/106" target="_blank">How to Verify (Watch Video)</a>
+
+      <div class="footer">Valid for 24 hours • Powered by Study Ace</div>
+    </div>
+
+    <script>
+      const SALT = "STUDYACE_SHADOW_2026_KEY_SALT";
+
+      async function deriveKey(sessionId) {
+        const enc = new TextEncoder().encode(sessionId + ":" + SALT);
+        const buf = await crypto.subtle.digest("SHA-256", enc);
+        const hex = Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("")
+          .toUpperCase();
+        return "SA-" + [0, 4, 8, 12, 16].map((i) => hex.slice(i, i + 4)).join("-");
+      }
+
+      (async function init() {
+        const params = new URLSearchParams(window.location.search);
+        const sessionId = (params.get("session") || "").trim();
+        const keyBox = document.getElementById("keyBox");
+        const copyBtn = document.getElementById("copyBtn");
+        const statusText = document.getElementById("statusText");
+
+        if (!sessionId) {
+          keyBox.textContent = "No session found";
+          keyBox.style.color = "#f87171";
+          statusText.textContent = "Open this page from the Study Ace app -> Generate Key.";
+          statusText.style.color = "#f87171";
+          return;
+        }
+
+        const key = await deriveKey(sessionId);
+        keyBox.textContent = key;
+        copyBtn.disabled = false;
+
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(key);
+            statusText.textContent = "Copied! Now paste it in Study Ace.";
+          } catch {
+            statusText.textContent = "Select & copy the key above.";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
